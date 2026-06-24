@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: db_reggie
+
+  datasource:
+    druid:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://localhost:3306/db_reggie?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+      username: root
+      password: your_password
+
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    # password: your_redis_password
+    database: 1
+
+  cache:
+    redis:
+      time-to-live: 1800000
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: ASSIGN_ID
+
+reggie:
+  # Clone 或下载 ZIP 后，请改成自己电脑上外层 reggie-images 目录的绝对路径。
+  # 建议使用正斜杠，并保留末尾斜杠，例如：D:/your/path/reggie-images/
+  path: D:/your/path/reggie-images/

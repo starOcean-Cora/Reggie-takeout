@@ -72,9 +72,18 @@ Redis 默认连接：
 database 1
 ```
 
+## 配置说明 / 本地路径说明
+
+- `reggie_take_out-master/src/main/resources/application.yml` 是当前本机运行配置。
+- `reggie_take_out-master/src/main/resources/application-example.yml` 是给读者参考的示例配置，不包含真实本机密码和绝对路径。
+- 读者运行前需要根据自己的 MySQL 账号、数据库名、Redis 地址和图片目录修改 `application.yml`。
+- 下载 ZIP 或 clone 仓库后，本机文件夹路径可能不同，必须检查 `reggie.path`。
+- 图片目录位于仓库外层 `reggie-images/`，`reggie.path` 建议填写该目录的绝对路径，并使用正斜杠，例如 `D:/your/path/reggie-images/`。
+- SQL 脚本位于 `reggie_take_out-master/db_reggie.sql`。
+
 ## 本地运行
 
-1. 启动 MySQL，并导入项目根目录下的 `db_reggie.sql`。
+1. 启动 MySQL，并导入 `reggie_take_out-master/db_reggie.sql`。
 2. 启动 Redis。
 3. 使用 IDEA 打开项目。
 4. 检查 `src/main/resources/application.yml` 中的数据库、Redis 和 `reggie.path` 配置是否符合本机环境。
