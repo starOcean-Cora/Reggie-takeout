@@ -139,15 +139,59 @@ Redis 未启动时，验证码、登录、缓存相关功能可能异常，移�
 
 前台是移动端 H5 页面，不建议直接用桌面宽屏模式查看。请使用 Chrome 手机模拟模式查看菜品列表、购物车和下单页面。
 
-## 截图说明
+## 项目截图
 
-后续 GitHub 展示截图建议放在：
+### 后台管理端
 
-```text
-docs/images/
-```
+后台登录页，管理员登录后进入后台管理系统。
 
-当前 README 暂不强行引用截图，避免出现图片路径不存在导致 GitHub 页面显示异常。后续可补充后台登录、员工管理、菜品管理、移动端首页、购物车、订单确认等截图。
+![后台登录](docs/screenshots/01-backend-login.png)
+
+后台首页，展示管理端登录后的主界面。
+
+![后台首页](docs/screenshots/02-backend-dashboard.png)
+
+菜品管理列表，用于查看和维护菜品信息。
+
+![菜品管理](docs/screenshots/03-backend-dish-list.png)
+
+套餐管理列表，用于查看和维护套餐信息。
+
+![套餐管理](docs/screenshots/04-backend-setmeal-list.png)
+
+### 移动用户端
+
+以下前台截图来自 Chrome 手机模拟模式。
+
+移动端登录页，用于手机号登录流程。
+
+![移动端登录](docs/screenshots/05-front-login-mobile.png)
+
+移动端首页，展示分类、菜品和购物车入口。
+
+![移动端首页](docs/screenshots/06-front-home-mobile.png)
+
+菜品详情页，展示规格选择和加入购物车操作。
+
+![菜品详情](docs/screenshots/07-front-dish-detail-mobile.png)
+
+地址选择页，用于下单前选择收货地址。
+
+![订单地址](docs/screenshots/08-order-address.png)
+
+订单详情页，展示下单后的订单信息。
+
+![订单详情](docs/screenshots/09-order-detail.png)
+
+### 数据库与运行验证
+
+数据库表结构截图，用于确认 `db_reggie` 导入结果。
+
+![数据库表](docs/screenshots/10-database-tables.png)
+
+IDEA 启动成功截图，用于确认 Spring Boot 项目已正常运行。
+
+![IDEA 启动成功](docs/screenshots/11-idea-run-success.png)
 
 ## GitHub 上传前检查
 
