@@ -1,225 +1,448 @@
-# 瑞吉外卖 Reggie Takeout
+﻿# 从跑通到整理GitHub：我的瑞吉外卖项目复盘与Debug记录
 
-> 仓库结构说明：GitHub 仓库根目录为当前外层目录，Spring Boot 项目代码保留在 `reggie_take_out-master/` 子目录。执行本地运行命令前，请先进入该子目录。
+这篇文章是一篇学习复盘，不是商业项目宣传，也不是把课程练习包装成原创产品。瑞吉外卖这个项目，是我半年前跟随课程资料一步一步手写、运行、调试完成的 Java Web 综合练习。最近准备把它整理到 GitHub 时，我又重新把项目跑了一遍，检查运行入口、数据库脚本、图片目录、README、示例配置和截图展示，顺手把当时踩过的坑也整理成这篇博客。
 
-瑞吉外卖是一个 Java Web 全栈练习项目，定位为基于 Spring Boot 的餐饮外卖系统。项目包含后台管理端 `backend` 和普通用户移动端 `front`，用于练习从数据库、后端接口、业务分层到前端页面联调的完整开发流程。
+需要先说清楚：这个项目不是 vibe coding 一键生成。主体代码来自课程跟练和我自己的手动实现、手动调试。AI 在这个过程中主要做的是辅助 debug、解释报错、帮我理清现象背后的原因，以及后期整理 README 和博客文档。它没有替代我完成主体开发。
 
-> 说明：本项目来源于黑马程序员/瑞吉外卖课程练习，主要用于个人学习记录和阶段性成果展示，不是原创商业系统，也不是生产级项目。
+为了保护隐私，本文不会展示任何个人身份信息、联系方式、真实密码、真实接口密钥或本机绝对路径。涉及配置时，只写配置项作用和示例值。
 
-## 项目定位
+## 一、项目背景：为什么重新整理这个老项目
 
-- Java Web 全栈练习项目
-- Spring Boot 餐饮外卖系统
-- 课程资料跟练、手写代码、手动调试、页面验证的学习成果
-- 当前重点是本地运行、截图整理、README 完善和 GitHub 展示
+瑞吉外卖是一个典型的 Java Web 全栈练习项目，业务场景是餐饮外卖系统。它包含后台管理端和移动端 H5：后台负责员工、分类、菜品、套餐、订单等管理；移动端负责用户登录、浏览菜品、选择规格、加入购物车、维护地址、确认订单和下单。
 
-## 技术栈
+从学习角度看，这个项目的价值不在于“外卖系统”本身有多复杂，而在于它把很多 Java Web 入门阶段容易分散学习的内容串在了一起：Spring Boot 启动、MyBatis-Plus 分页查询、Controller/Service/Mapper 分层、前后端接口联调、Redis、MySQL、图片上传与访问、浏览器 DevTools、移动端 H5 页面适配、订单流程和数据库结果验证。
+
+当时实验文档里记录了很多过程截图：后台页面、移动端页面、数据库记录、浏览器 Network、IDEA 控制台等。重新整理 GitHub 时，我发现这些截图其实很适合用来复盘：项目不是只写完代码就结束，真正费时间的地方经常是环境、配置、运行和定位问题。
+
+![实验文档中的后台登录过程图](docs/blog/images/docx-03-image2.png)
+
+这张图对应的是早期后台登录页面。课程项目跑起来以后，第一步通常不是急着看业务，而是确认入口页面能打开、静态资源能加载、后端服务端口正常。
+
+## 二、技术栈和整体结构
+
+项目主要技术栈如下：
 
 - 后端：Spring Boot、MyBatis-Plus、Lombok
 - 数据库与缓存：MySQL、Redis
 - 构建工具：Maven
 - 前端：静态页面、Vue、Axios、Element UI、移动端 H5、Vant
-- 开发环境：JDK 11、MySQL、Redis、Maven、IDEA
+- 开发工具：IntelliJ IDEA、Chrome DevTools
+- 运行环境：JDK 11、MySQL、Redis、Maven
 
-## 功能模块
+整理到 GitHub 后，我把外层目录作为仓库根目录，真正的 Spring Boot 项目仍保留在内层 `reggie_take_out-master/` 目录里。这个结构一开始有点绕，但不移动代码目录更稳妥，也能保留项目原来的运行方式。
 
-### 后台管理端
-
-- 后台登录与退出
-- 登录校验
-- 员工管理：新增、分页查询、启用/禁用、编辑
-- 分类管理：菜品分类、套餐分类、新增、分页查询
-- 菜品管理：新增菜品、图片上传、口味规格、分页查询、编辑
-- 套餐管理：套餐维护、套餐菜品关联
-- 订单管理：订单列表与订单状态相关操作
-
-### 移动用户端
-
-- 用户手机号登录与验证码流程
-- 菜品与套餐浏览
-- 分类切换
-- 菜品规格选择
-- 购物车添加、查看、清空
-- 地址簿维护与默认地址设置
-- 订单确认与下单相关流程
-
-## 学习过程说明
-
-这个项目不是一次性生成的演示项目，也不是为了包装成商业成品而编写的项目。它是我半年前跟随课程资料逐步手写、运行、调试完成的 Java Web 全栈练习项目。
-
-开发过程中主要采用“古法手搓 + 手动调试 + 页面验证”的方式：按照课程步骤补全 Controller、Service、Mapper、实体类和前端交互流程；通过 IDEA 控制台、浏览器 DevTools、Network 请求、数据库记录和页面操作结果来确认功能是否跑通。
-
-AI 只用于报错排查、理解问题和辅助 debug，例如定位 Lombok 与 JDK 版本不兼容、Redis 未启动导致登录异常、下单流程中的空值问题等，并没有代替完成主体开发。
-
-## 运行环境
-
-- JDK 11
-- MySQL
-- Redis
-- Maven
-- IntelliJ IDEA
-
-数据库名称：
+仓库结构大致是：
 
 ```text
-db_reggie
+.
+├── README.md
+├── PROJECT.md
+├── .gitignore
+├── docs/
+│   ├── blog/
+│   └── screenshots/
+├── reggie-images/
+└── reggie_take_out-master/
+    ├── db_reggie.sql
+    ├── pom.xml
+    └── src/main/resources/
+        ├── application.yml
+        └── application-example.yml
 ```
 
-Redis 默认连接：
+这里最重要的几个路径是：
 
-```text
-127.0.0.1:6379
-database 1
-```
+- Spring Boot 项目目录：`reggie_take_out-master/`
+- 数据库脚本：`reggie_take_out-master/db_reggie.sql`
+- 本地图片目录：外层 `reggie-images/`
+- 示例配置：`reggie_take_out-master/src/main/resources/application-example.yml`
+- 启动类：`com.itheima.reggie.ReggieApplication`
 
-## 配置说明 / 本地路径说明
-
-- `reggie_take_out-master/src/main/resources/application.yml` 是当前本机运行配置。
-- `reggie_take_out-master/src/main/resources/application-example.yml` 是给读者参考的示例配置，不包含真实本机密码和绝对路径。
-- 读者运行前需要根据自己的 MySQL 账号、数据库名、Redis 地址和图片目录修改 `application.yml`。
-- 下载 ZIP 或 clone 仓库后，本机文件夹路径可能不同，必须检查 `reggie.path`。
-- 图片目录位于仓库外层 `reggie-images/`，`reggie.path` 建议填写该目录的绝对路径，并使用正斜杠，例如 `D:/your/path/reggie-images/`。
-- SQL 脚本位于 `reggie_take_out-master/db_reggie.sql`。
-
-## 本地运行
-
-1. 启动 MySQL，并导入 `reggie_take_out-master/db_reggie.sql`。
-2. 启动 Redis。
-3. 使用 IDEA 打开项目。
-4. 检查 `src/main/resources/application.yml` 中的数据库、Redis 和 `reggie.path` 配置是否符合本机环境。
-5. 启动项目入口：
-
-```text
-com.itheima.reggie.ReggieApplication
-```
-
-项目默认端口：
-
-```text
-8080
-```
-
-## 访问入口
-
-后台管理端：
+后台入口：
 
 ```text
 http://localhost:8080/backend/page/login/login.html
 ```
 
-移动用户端登录页：
-
-```text
-http://localhost:8080/front/page/login.html
-```
-
-移动用户端首页：
+移动端入口：
 
 ```text
 http://localhost:8080/front/index.html
 ```
 
-特别说明：前台是移动端 H5 页面，建议使用 Chrome 打开后按 `F12`，再按 `Ctrl+Shift+M` 切换手机模拟模式查看。
+最终 GitHub README 里展示的后台登录页如下：
 
-## 常见问题
+![后台登录最终截图](docs/blog/images/01-backend-login.png)
 
-### Lombok 与 JDK 版本不兼容
+## 三、环境准备：先让项目能启动
 
-如果启动时报 Lombok 相关异常，例如 `NoSuchFieldException: com.sun.tools.javac.code.TypeTag :: UNKNOWN`，通常是 Lombok 与当前 JDK 版本不兼容。该项目本机验证时使用 JDK 11。
+课程项目和新项目不太一样，它通常依赖一个比较固定的环境组合。我的处理顺序是：
 
-### Redis 未启动
+1. 安装并配置 JDK。
+2. 启动 MySQL，创建并导入 `db_reggie` 数据库。
+3. 启动 Redis。
+4. 用 IDEA 打开内层 Spring Boot 项目目录。
+5. 检查 Maven 依赖。
+6. 检查 `application.yml` 中的数据库、Redis 和图片路径。
+7. 启动 `ReggieApplication`。
 
-Redis 未启动时，验证码、登录、缓存相关功能可能异常，移动端登录可能出现一直加载或请求失败。运行项目前请先启动 Redis。
+实验文档里也记录了数据库和运行截图。整理博客时，我没有把个人信息和本机路径写出来，只保留“应该检查哪些配置项”。
 
-### 菜品图片不显示
+![IDEA 项目结构和运行环境](docs/blog/images/docx-04-image3.png)
 
-菜品图片依赖 `application.yml` 中 `reggie.path` 指向的本地图片目录。如果图片无法显示，需要检查该路径是否存在、文件是否完整，以及上传目录是否和数据库中的图片字段匹配。
+最终重新整理 GitHub 前，我也专门截了一张 IDEA 启动成功图，用来证明项目在本机已经可以正常启动。
 
-### 前台页面显示比例不正常
+![IDEA 启动成功](docs/blog/images/11-idea-run-success.png)
 
-前台是移动端 H5 页面，不建议直接用桌面宽屏模式查看。请使用 Chrome 手机模拟模式查看菜品列表、购物车和下单页面。
+## 四、第一个报错：Lombok 与 JDK 不兼容
 
-## 项目截图
+项目第一次重新跑起来时，最早遇到的不是业务错误，而是编译和环境问题。控制台出现过类似下面这种异常：
 
-### 后台管理端
+```text
+NoSuchFieldException: com.sun.tools.javac.code.TypeTag :: UNKNOWN
+```
 
-后台登录页，管理员登录后进入后台管理系统。
+这个问题的根因不是 Controller 写错，也不是 Mapper 查不到，而是 Lombok 版本和当前 JDK 版本不兼容。老版本 Lombok 会调用 JDK 编译器内部的一些字段，而新版本 JDK 中这些字段发生变化或不存在，于是编译阶段就报错。
 
-![后台登录](docs/screenshots/01-backend-login.png)
+当时有两个解决思路：
 
-后台首页，展示管理端登录后的主界面。
+1. 升级 Lombok。
+2. 切换到课程项目更匹配的 JDK 版本。
 
-![后台首页](docs/screenshots/02-backend-dashboard.png)
+为了少改项目依赖，我选择了第二种：把项目 JDK 切换到 JDK 11。这样不需要动 `pom.xml`，也更符合这个课程项目原来的环境。
 
-菜品管理列表，用于查看和维护菜品信息。
+![Lombok 与 JDK 不兼容报错](docs/blog/images/01-lombok-jdk-error.png)
 
-![菜品管理](docs/screenshots/03-backend-dish-list.png)
+切换 JDK 后，项目可以继续启动。这一步给我的提醒是：遇到启动失败，不要一上来就改业务代码。先看错误发生在编译期、启动期还是接口请求期。像 Lombok/JDK 这种问题，改业务逻辑是没有意义的。
 
-套餐管理列表，用于查看和维护套餐信息。
+## 五、后台登录：确认项目最小闭环
 
-![套餐管理](docs/screenshots/04-backend-setmeal-list.png)
+后台登录是项目跑通后的第一个功能验证点。访问后台登录页，输入管理员账号密码后，如果能进入首页，就说明后端服务、静态资源、登录接口和基本 Session/登录状态逻辑都在工作。
 
-### 移动用户端
+实验文档里有登录页、登录请求和登录后页面的过程截图。最终整理 README 时，我保留了更清晰的运行截图。
 
-以下前台截图来自 Chrome 手机模拟模式。
+![后台登录页运行结果](docs/blog/images/01-backend-login.png)
 
-移动端登录页，用于手机号登录流程。
+登录成功后进入后台首页：
 
-![移动端登录](docs/screenshots/05-front-login-mobile.png)
+![后台首页最终截图](docs/blog/images/02-backend-dashboard.png)
 
-移动端首页，展示分类、菜品和购物车入口。
+后台页面使用的是静态资源加接口请求的方式。页面本身打开不代表业务功能一定正常，所以我会继续用浏览器 DevTools 看接口请求是否成功，后端控制台是否有异常。
 
-![移动端首页](docs/screenshots/06-front-home-mobile.png)
+![后台页面和请求调试](docs/blog/images/docx-05-image4.png)
 
-菜品详情页，展示规格选择和加入购物车操作。
+## 六、登录校验 Filter：从“能访问”到“必须登录后访问”
 
-![菜品详情](docs/screenshots/07-front-dish-detail-mobile.png)
+课程中后台登录之后还有一个重要点：登录校验。最开始如果没有拦截器或过滤器，用户可能不登录也能直接访问后台首页，这显然不合理。
 
-地址选择页，用于下单前选择收货地址。
+项目里通过自定义 Filter 来做登录校验。整体思路是：
 
-![订单地址](docs/screenshots/08-order-address.png)
+1. 拦截后台相关请求。
+2. 判断请求路径是否属于放行路径，比如登录页、登录接口、静态资源。
+3. 如果用户已经登录，则放行。
+4. 如果没有登录，则返回未登录结果或跳转登录页。
 
-订单详情页，展示下单后的订单信息。
+我当时主要是跟着课程理解过滤器链和请求放行逻辑。这个点很适合用 DevTools 和断点配合看：访问页面时到底请求了哪些资源，哪些应该放行，哪些应该拦截。
 
-![订单详情](docs/screenshots/09-order-detail.png)
+![登录校验相关调试](docs/blog/images/docx-08-image7.png)
 
-### 数据库与运行验证
+整理复盘时我觉得，这一段比单纯写一个 Filter 更重要的是理解“页面访问”和“接口访问”是两类请求。后台首页能打开，但接口没权限，页面也可能显示异常；静态资源被误拦截，页面样式和脚本也会出问题。
 
-数据库表结构截图，用于确认 `db_reggie` 导入结果。
+## 七、员工管理：新增、分页、启用禁用、编辑
 
-![数据库表](docs/screenshots/10-database-tables.png)
+后台系统里员工管理是一个完整的 CRUD 练习模块。它覆盖了新增员工、分页查询、启用禁用、编辑员工等功能，也能练习前后端传参和数据库约束。
 
-IDEA 启动成功截图，用于确认 Spring Boot 项目已正常运行。
+### 1. 新增员工
 
-![IDEA 启动成功](docs/screenshots/11-idea-run-success.png)
+新增员工的基本流程是：
 
-## GitHub 上传前检查
+1. 点击后台页面的“添加员工”按钮。
+2. 前端表单填写员工信息。
+3. 页面发送 Ajax 请求，把表单数据提交给后端。
+4. Controller 接收参数。
+5. Service 处理业务。
+6. Mapper 写入数据库。
 
-上传前应避免提交以下内容：
+员工表中 `username` 通常有唯一约束，因为登录账号不能重复。如果重复新增，应该能看到数据库约束或后端异常处理效果。
 
-- `target/`
-- `.idea/`
-- `*.iml`
-- 日志文件
-- 临时文件
-- 本机绝对路径下的图片上传目录
-- 包含本机隐私路径、账号、密码、Token 的配置或记录
+![新增员工页面过程图](docs/blog/images/docx-12-image11.png)
 
-如果需要展示配置，建议新增 `application-example.yml` 或在 README 中说明配置项，不直接破坏当前可运行的 `application.yml`。
+这里我会重点看两个地方：浏览器 Network 中提交的数据是否符合预期，数据库中是否真的插入了记录。只看页面提示“成功”是不够的。
 
-## 学习收获
+### 2. 分页查询
 
-通过这个项目，我对 Java Web 全栈项目的基本开发流程有了更完整的理解，包括：
+当员工数据变多时，不能一次性全部展示，所以后台使用分页查询。这个功能看起来普通，但它能练习很多基础点：
 
-- 前后端交互与接口联调
-- RESTful 接口设计
-- Controller、Service、Mapper 分层结构
-- MyBatis-Plus 基础 CRUD 与分页查询
-- 登录校验与用户状态维护
-- Redis 在验证码、登录和缓存场景中的使用
-- 图片上传、下载和本地路径配置
-- 后台管理端与移动端 H5 的页面联调
-- 使用浏览器 DevTools 查看请求、响应和页面状态
-- 通过控制台日志、数据库记录和页面结果综合定位问题
+- 前端传递 `page`、`pageSize`、`name` 等查询参数。
+- Controller 接收分页参数。
+- Service 组装查询条件。
+- MyBatis-Plus 执行分页。
+- 前端 Element UI 表格渲染结果。
 
-这个仓库更适合作为个人 Java Web 学习里程碑展示：记录一个课程实战项目从能跑、能调、能查问题，到能整理成 GitHub 项目说明的过程。
+![员工分页查询过程图](docs/blog/images/docx-13-image12.png)
+
+分页查询适合用 DevTools 看请求参数。比如当前页码、每页条数、员工名称搜索条件是否真的传到了后端。如果页面没变化，不一定是后端错，也可能是前端参数没有传对。
+
+### 3. 启用和禁用员工
+
+启用/禁用员工本质上是修改 `status` 字段。前端点击按钮后，传递员工 id 和目标状态，后端执行更新。
+
+这个功能可以练习一个常见思路：不要为每个小修改都写完全独立的逻辑，如果修改员工信息和修改状态可以复用同一个更新接口，就保持简单。
+
+![员工状态修改过程图](docs/blog/images/docx-14-image13.png)
+
+验证时我会看三处：页面按钮状态、Network 响应、数据库字段。三处都对，才算这个功能真正跑通。
+
+### 4. 编辑员工
+
+编辑员工比新增多一个“回显”步骤：进入编辑页时，先根据 id 查询员工信息，把已有数据填回表单；保存时再提交修改。
+
+这个流程能明显体现前后端联调：
+
+1. 列表页点击编辑。
+2. URL 或请求参数携带员工 id。
+3. 页面进入编辑页后查询详情。
+4. 表单回显。
+5. 修改后提交保存。
+
+![编辑员工过程图](docs/blog/images/docx-15-image14.png)
+
+员工管理这一组功能做完以后，后台 CRUD 的基本节奏就比较清楚了：页面操作、接口请求、后端分层、数据库验证。
+
+## 八、分类、菜品和套餐：后台管理的核心业务
+
+后台真正和外卖业务强相关的是分类、菜品和套餐。分类决定移动端左侧分类列表，菜品决定用户能点什么，套餐则是多菜品组合。
+
+### 1. 分类管理
+
+分类管理包括菜品分类和套餐分类。新增分类时，前端提交分类名称、类型、排序等字段，后端保存到数据库。分页查询分类时，后台列表展示分类数据。
+
+![分类管理过程图](docs/blog/images/docx-17-image16.png)
+
+这类功能表面上还是 CRUD，但它会影响移动端展示。如果分类没配置，前台列表可能空白；如果排序不对，前台展示顺序也会变。
+
+### 2. 菜品管理
+
+菜品管理比员工和分类更复杂，因为它涉及图片、口味规格、分类关联和状态。新增菜品时，通常要填写菜品名称、分类、价格、图片、描述，还要配置口味。
+
+![菜品表单调试](docs/blog/images/05-backend-dish-form.png)
+
+最终后台菜品列表如下：
+
+![菜品管理最终截图](docs/blog/images/03-backend-dish-list.png)
+
+菜品模块里我重点理解了两个点：
+
+第一，菜品基本信息和口味信息不是完全同一张表。新增和编辑时，需要同时处理菜品主表和口味明细。
+
+第二，图片不是直接存在数据库里。数据库中通常保存的是图片文件名，真正访问图片时，还需要后端根据 `reggie.path` 找到本地图片目录。
+
+![菜品编辑和口味配置过程图](docs/blog/images/docx-43-image42.png)
+
+### 3. 套餐管理
+
+套餐管理和菜品管理类似，但它强调“套餐和菜品的关联”。一个套餐可能包含多个菜品，需要保存套餐基本信息，也要保存套餐与菜品的关系。
+
+最终 README 中展示的套餐列表截图如下：
+
+![套餐管理最终截图](docs/blog/images/04-backend-setmeal-list.png)
+
+实验过程中我也遇到过“某个套餐分类为空”的情况。后来确认不是程序坏了，而是后台没有配置对应套餐，所以移动端显示空白是正常结果。这个判断需要结合后台数据和前台页面一起看。
+
+![套餐或菜品关联过程图](docs/blog/images/docx-44-image43.png)
+
+## 九、移动端验证码登录：Redis 没启动时最容易误判
+
+移动端用户登录使用号码和验证码流程。课程项目中验证码和登录状态会涉及 Redis。如果 Redis 没启动，就会出现很迷惑的现象：控制台可能能看到验证码生成，但页面登录会异常，甚至一直转圈。
+
+我当时踩过这个坑。最开始容易怀疑前端页面、验证码输入、接口逻辑，后来才定位到 Redis 没启动。
+
+![Redis 和登录调试](docs/blog/images/02-redis-login-debug.png)
+
+移动端登录最终效果如下：
+
+![移动端登录最终截图](docs/blog/images/05-front-login-mobile.png)
+
+这个问题的经验是：验证码、登录、缓存相关异常，先检查 Redis 服务是否启动，端口和 database 是否和配置一致。不要只看页面，也不要只看后端代码。
+
+## 十、移动端 H5：不是乱码，是要用 Chrome 手机模拟模式
+
+移动端页面如果直接用桌面浏览器宽屏打开，比例会很奇怪。刚开始看时，很容易误以为页面坏了，或者样式没有加载。后来确认，这个前台本来就是移动端 H5，需要用 Chrome DevTools 的手机模拟模式查看。
+
+操作方式是打开 Chrome，按 `F12`，再按 `Ctrl+Shift+M` 切换设备模式。这样看前台页面，比例才接近手机端。
+
+![移动端首页调试](docs/blog/images/03-front-mobile-home-debug.png)
+
+最终移动端首页截图如下：
+
+![移动端首页最终截图](docs/blog/images/06-front-home-mobile.png)
+
+这个点也写进了 README：前台截图来自 Chrome 手机模拟模式。否则读者直接用桌面打开，可能会误以为项目页面显示异常。
+
+## 十一、菜品规格、购物车和按钮流程
+
+移动端首页加载出菜品以后，下一步是选择菜品规格、加入购物车、查看购物车，再进入结算。
+
+菜品规格弹窗是移动端体验里比较典型的一步。它会展示菜品图片、口味选项、数量和加入购物车按钮。
+
+![菜品详情最终截图](docs/blog/images/07-front-dish-detail-mobile.png)
+
+实验过程中也有规格弹窗调试图：
+
+![菜品规格选择调试](docs/blog/images/04-front-dish-spec-debug.png)
+
+购物车相关页面需要确认几件事：
+
+- 点击加号后购物车数量是否变化。
+- 购物车列表是否能展示已选菜品。
+- 修改数量时金额是否更新。
+- 清空购物车是否生效。
+- 点击“去结算”是否进入订单确认页。
+
+下面这张小图是按钮素材，对应购物车流程中的“去结算”动作。它本身不是业务页面截图，但能说明移动端下单流程中的关键操作按钮。
+
+![去结算按钮素材](docs/blog/images/docx-62-image62.png)
+
+订单提交前的页面调试如下：
+
+![订单提交调试](docs/blog/images/08-order-submit-debug.png)
+
+## 十二、地址簿：下单前必须有默认地址
+
+移动端下单前需要选择收货地址。地址簿功能包含新增地址、编辑地址、设置默认地址、查询当前用户地址列表等。
+
+地址簿这个模块让我印象比较深的是“默认地址”的处理：同一个用户可以有多个地址，但默认地址只能有一个。因此设置默认地址时，通常要先把该用户所有地址的 `is_default` 改为 `0`，再把当前地址设置为 `1`。
+
+![地址簿过程图](docs/blog/images/docx-57-image56.png)
+
+最终整理出的地址页面截图如下：
+
+![订单地址最终截图](docs/blog/images/08-order-address.png)
+
+这个模块验证时不能只看页面，还要看数据库里当前登录用户对应的地址记录，以及默认地址字段是否正确。
+
+## 十三、下单、支付和订单结果
+
+下单流程把前面很多模块都串起来了：用户登录状态、地址、购物车、菜品、订单主表、订单明细表。它也是最适合做综合验证的一段。
+
+我当时按下面的流程检查：
+
+1. 移动端选择菜品或套餐。
+2. 加入购物车。
+3. 进入订单确认页。
+4. 查询当前用户默认地址。
+5. 查询购物车数据。
+6. 点击提交订单。
+7. 进入支付或订单结果页。
+8. 查看数据库订单表和订单明细表。
+
+下面这张图对应订单提交阶段：
+
+![订单提交阶段](docs/blog/images/docx-68-image68.png)
+
+支付按钮也是移动端流程里的关键节点。下面这个小图对应“去支付”按钮素材。
+
+![去支付按钮素材](docs/blog/images/docx-65-image65.png)
+
+支付成功或订单结果页调试如下：
+
+![支付成功调试](docs/blog/images/09-pay-success-debug.png)
+
+最终订单详情截图如下：
+
+![订单详情最终截图](docs/blog/images/09-order-detail.png)
+
+## 十四、数据库验证：页面成功不等于数据正确
+
+这个项目里，很多功能最终都要落到数据库验证。比如新增员工是否真的插入 `employee` 表，新增菜品是否生成菜品和口味记录，下单后是否写入订单主表和订单明细表。
+
+实验文档里记录过数据库检查过程：
+
+![数据库记录检查](docs/blog/images/06-database-records.png)
+
+最终 README 里放的是数据库表结构截图，用来说明 `db_reggie` 脚本已经导入成功：
+
+![数据库表结构最终截图](docs/blog/images/10-database-tables.png)
+
+我的习惯是：页面显示成功后，再查数据库确认一次。尤其是订单这种跨多表的流程，只看前端提示不够稳妥。
+
+## 十五、DevTools 接口联调：不要凭感觉猜
+
+调试前后端项目时，浏览器 DevTools 很关键。很多问题只看页面是看不出来的，必须看请求地址、请求方法、参数、状态码和响应结果。
+
+![DevTools 请求检查](docs/blog/images/07-devtools-request-check.png)
+
+比如分页查询时，要看 `page` 和 `pageSize` 是否传对；新增员工时，要看 JSON 请求体是否符合后端实体；登录时，要看验证码接口和登录接口是否返回成功；下单时，要看提交订单接口是否真的被调用。
+
+实验文档里还有一些 Network 和请求细节截图：
+
+![接口请求调试过程图](docs/blog/images/docx-63-image63.png)
+
+![订单接口调试过程图](docs/blog/images/11-order-detail-network.png)
+
+这个过程让我形成了一个比较实用的排查顺序：先看页面现象，再看 Network，再看后端控制台，最后看数据库。这样比直接在代码里乱改更可靠。
+
+## 十六、图片不显示：最终定位到 reggie.path
+
+菜品图片不显示是这个项目里很典型的配置问题。前端页面可能能加载菜品名称和价格，但图片显示不出来。这个时候如果只看前端，很容易误判。
+
+实际排查顺序是：
+
+1. 数据库里图片字段是否有值。
+2. 图片文件是否存在。
+3. 后端访问图片的接口是否正常。
+4. `application.yml` 中的 `reggie.path` 是否指向正确目录。
+
+最终定位到：项目依赖本地图片目录，`reggie.path` 必须指向自己电脑上的 `reggie-images/` 绝对路径。因为 GitHub 用户下载 ZIP 或 clone 仓库后，目录位置一定和我的电脑不同，所以 README 和 `application-example.yml` 里必须说明这一点。
+
+示例配置只写成：
+
+```yaml
+reggie:
+  path: D:/your/path/reggie-images/
+```
+
+数据库里保存的是图片文件名，本地目录里保存真实图片文件。两边要匹配，图片才能正常显示。
+
+![图片字段和数据库记录检查](docs/blog/images/docx-50-image49.png)
+
+## 十七、把项目整理成 GitHub 仓库
+
+项目能跑只是第一步，能让别人看懂才适合上传 GitHub。整理仓库时，我主要做了几件事：
+
+第一，把外层目录作为 GitHub 仓库根目录。这样 GitHub 首页能直接显示外层 README。
+
+第二，不移动内层 Spring Boot 项目目录。代码仍然保留在 `reggie_take_out-master/` 下面，减少路径变化带来的风险。
+
+第三，新增 `.gitignore`，排除 `.idea/`、`target/`、`*.iml`、`*.log`、临时文件和系统文件。
+
+第四，新增 `application-example.yml`。真实 `application.yml` 是本机运行配置，示例配置给读者参考，不写真实密码，不写本机绝对路径。
+
+第五，README 里补充运行说明、配置说明、本地路径说明和截图展示。尤其要写清楚：
+
+- SQL 脚本在 `reggie_take_out-master/db_reggie.sql`
+- 图片目录在外层 `reggie-images/`
+- 前台需要 Chrome 手机模拟模式
+- 下载 ZIP 或 clone 后必须检查 `reggie.path`
+- 示例配置是 `application-example.yml`
+
+最终 README 中的项目截图也都放进了博客图片目录，本文统一使用 `images/xxx.png` 引用。
+
+![后台菜品列表最终截图](docs/blog/images/03-backend-dish-list.png)
+
+## 十八、这次复盘后我记住的几件事
+
+第一，老项目跑不起来时，不要急着改业务代码。先确认 JDK、Maven、Lombok、MySQL、Redis 这些环境是否匹配。
+
+第二，Redis 没启动会影响验证码、登录和缓存相关功能。页面一直加载时，不一定是前端问题。
+
+第三，移动端 H5 要用手机模拟模式看。桌面宽屏下比例不正常，不等于页面乱码。
+
+第四，图片不显示要同时查数据库字段、图片文件和 `reggie.path`。本地绝对路径是最容易在换电脑或上传 GitHub 后出问题的地方。
+
+第五，页面显示成功不代表数据一定正确。员工、菜品、地址、订单这些功能，最好都用数据库验证一下。
+
+第六，整理 GitHub 不是简单 push。README、`.gitignore`、示例配置、截图路径、仓库根目录说明，都决定了别人能不能看懂这个项目。
+
+这个项目不是生产级系统，也不是商业作品。它对我来说更像一个阶段性学习记录：从照着课程手写代码，到遇到报错自己排查，再到补齐运行说明和 GitHub 展示材料。这个过程比最后页面长什么样更重要。
+
